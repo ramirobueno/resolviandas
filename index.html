@@ -129,20 +129,29 @@
                     <span class="text-xs text-forest-100/85 font-medium">Combiná sabores como quieras</span>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs sm:text-sm">
                     <!-- Promo 1: Viandas + Ensalada César -->
                     <div class="bg-white/10 rounded-xl p-3 border border-white/10">
                         <p class="font-bold text-forest-100">🥗 Viandas + Ensalada César (combinables):</p>
                         <p class="font-extrabold text-white mt-0.5">
                             1 un. $8.500 <span class="text-forest-100/70 mx-1">|</span>
-                            3 o más $7.000 c/u <span class="text-forest-100/70 mx-1">|</span>
-                            5 o más $6.500 c/u
+                            3+ $7.000 c/u <span class="text-forest-100/70 mx-1">|</span>
+                            5+ $6.500 c/u
                         </p>
                     </div>
 
-                    <!-- Promo 2: Packs grandes de Congelados -->
+                    <!-- Promo 2: Tartas Caseras -->
                     <div class="bg-white/10 rounded-xl p-3 border border-white/10">
-                        <p class="font-bold text-forest-100">❄️ Promos en Packs Grandes de Congelados:</p>
+                        <p class="font-bold text-forest-100">🥧 Tartas Caseras (combinables):</p>
+                        <p class="font-extrabold text-white mt-0.5">
+                            1 un. $8.500 <span class="text-forest-100/70 mx-1">|</span>
+                            3 o más $7.500 c/u
+                        </p>
+                    </div>
+
+                    <!-- Promo 3: Packs grandes de Congelados -->
+                    <div class="bg-white/10 rounded-xl p-3 border border-white/10">
+                        <p class="font-bold text-forest-100">❄️ Packs Grandes de Congelados:</p>
                         <p class="font-extrabold text-white mt-0.5">
                             Albóndigas x20 ($12.000) <span class="text-forest-100/70 mx-1">·</span>
                             Hamburguesas x8 ($19.000)
@@ -240,7 +249,7 @@
                 </button>
             </div>
 
-            <!-- Barra de progreso de Promo Viandas + Ensalada César -->
+            <!-- Barra de progreso de Promo Viandas + Ensalada César y estado Promo Tartas -->
             <div class="bg-forest-50 border-b border-forest-100 px-5 py-3.5 shrink-0">
                 <div class="flex items-center justify-between gap-2 text-xs font-bold text-forest-900 mb-1.5">
                     <span id="promo-status-text" class="leading-snug">Sumá 3+ Viandas o Ensalada César para pagar $7.000 c/u</span>
@@ -255,6 +264,14 @@
                     <span>1 un. ($8.500)</span>
                     <span>3 un. ($7.000 c/u)</span>
                     <span>5+ un. ($6.500 c/u)</span>
+                </div>
+
+                <!-- Indicador dinámico de promo en Tartas Caseras -->
+                <div id="tarta-promo-banner" class="hidden mt-2.5 pt-2.5 border-t border-forest-100 flex items-center justify-between gap-2 text-xs font-bold text-forest-900">
+                    <span id="tarta-promo-status-text" class="leading-snug">🥧 Sumá 3+ tartas para pagar $7.500 c/u</span>
+                    <span id="tarta-promo-tier-badge" class="bg-forest-100 text-forest-900 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold shrink-0">
+                        $8.500 c/u
+                    </span>
                 </div>
             </div>
 
@@ -425,7 +442,7 @@
                 imageCandidates: ['ensalada-cesar', 'foto-ensalada']
             },
 
-            // --- TARTAS CASERAS ---
+            // --- TARTAS CASERAS (combinables entre sí: 1 un. $8.500 | 3+ un. $7.500 c/u) ---
             {
                 id: 'tarta-pollo-zapallo',
                 name: 'Tarta de pollo y zapallo',
@@ -675,21 +692,25 @@
 
         /**
          * Motor unificado de precios y descuentos:
-         * Combina cantidades de Viandas Semanales y Ensalada César.
+         * - Combina cantidades de Viandas Semanales y Ensalada César (1 un. $8.500 | 3+ $7.000 | 5+ $6.500).
+         * - Combina cantidades de Tartas Caseras (1 un. $8.500 | 3+ $7.500 c/u).
          */
         function calculateOrder() {
             let totalUnits = 0;
             let promoPoolUnits = 0;
+            let tartaPoolUnits = 0;
 
             PRODUCTS.forEach(product => {
                 const qty = cartQuantities[product.id] || 0;
                 totalUnits += qty;
                 if (product.isPromoVianda) {
                     promoPoolUnits += qty;
+                } else if (product.category === 'tartas') {
+                    tartaPoolUnits += qty;
                 }
             });
 
-            // Escala de precios por cantidad combinada
+            // Escala de precios para Viandas + Ensalada César
             let promoUnitPrice = 8500;
             let promoLabel = 'Precio individual ($8.500 c/u)';
 
@@ -701,6 +722,15 @@
                 promoLabel = 'Promo 3+ unidades ($7.000 c/u)';
             }
 
+            // Escala de precios para Tartas Caseras
+            let tartaUnitPrice = 8500;
+            let tartaPromoLabel = 'Precio individual ($8.500 c/u)';
+
+            if (tartaPoolUnits >= 3) {
+                tartaUnitPrice = 7500;
+                tartaPromoLabel = 'Promo 3+ tartas ($7.500 c/u)';
+            }
+
             let regularSubtotal = 0;
             let finalTotal = 0;
             const items = [];
@@ -708,7 +738,13 @@
             PRODUCTS.forEach(product => {
                 const qty = cartQuantities[product.id] || 0;
                 if (qty > 0) {
-                    const effectiveUnitPrice = product.isPromoVianda ? promoUnitPrice : product.basePrice;
+                    let effectiveUnitPrice = product.basePrice;
+                    if (product.isPromoVianda) {
+                        effectiveUnitPrice = promoUnitPrice;
+                    } else if (product.category === 'tartas') {
+                        effectiveUnitPrice = tartaUnitPrice;
+                    }
+
                     const regularLine = product.basePrice * qty;
                     const effectiveLine = effectiveUnitPrice * qty;
 
@@ -732,6 +768,9 @@
                 promoPoolUnits,
                 promoUnitPrice,
                 promoLabel,
+                tartaPoolUnits,
+                tartaUnitPrice,
+                tartaPromoLabel,
                 finalTotal,
                 totalSavings,
                 items
@@ -817,13 +856,19 @@
             titleEl.textContent = activeCategory === 'all' ? 'Todos los productos' : activeCatObj.label;
             countEl.textContent = `${filteredProducts.length} ${filteredProducts.length === 1 ? 'opción' : 'opciones'}`;
 
-            const { promoUnitPrice } = calculateOrder();
+            const { promoUnitPrice, tartaUnitPrice } = calculateOrder();
 
             grid.innerHTML = filteredProducts.map(product => {
                 const qty = cartQuantities[product.id] || 0;
                 const urls = expandProductImageUrls(product);
-                const displayPrice = product.isPromoVianda ? promoUnitPrice : product.basePrice;
-                const isDiscounted = product.isPromoVianda && displayPrice < product.basePrice;
+
+                let displayPrice = product.basePrice;
+                if (product.isPromoVianda) {
+                    displayPrice = promoUnitPrice;
+                } else if (product.category === 'tartas') {
+                    displayPrice = tartaUnitPrice;
+                }
+                const isDiscounted = displayPrice < product.basePrice;
 
                 return `
                     <article class="bg-white rounded-2xl border ${qty > 0 ? 'border-forest-800 ring-2 ring-forest-800/15' : 'border-stone-200/80'} shadow-sm overflow-hidden flex flex-col justify-between transition">
@@ -936,6 +981,9 @@
                 } else if (order.promoPoolUnits > 0 && order.promoPoolUnits < 3) {
                     const faltan = 3 - order.promoPoolUnits;
                     hintEl.textContent = `Sumá ${faltan} vianda/César más para pagar $7.000 c/u`;
+                } else if (order.tartaPoolUnits > 0 && order.tartaPoolUnits < 3) {
+                    const faltanTartas = 3 - order.tartaPoolUnits;
+                    hintEl.textContent = `Sumá ${faltanTartas} ${faltanTartas === 1 ? 'tarta' : 'tartas'} más para pagar $7.500 c/u`;
                 } else {
                     hintEl.textContent = 'Tocá para revisar y enviar por WhatsApp';
                 }
@@ -963,6 +1011,24 @@
                 statusText.textContent = `✅ Promo 3+ activa ($7.000 c/u). ¡Sumá ${needed} más para bajar a $6.500 c/u!`;
             } else {
                 statusText.textContent = `🔥 ¡Promo Máxima 5+ activa! Mejor precio ($6.500 c/u)`;
+            }
+
+            // Indicador dinámico de promo en Tartas Caseras dentro del carrito
+            const tartaBanner = document.getElementById('tarta-promo-banner');
+            const tartaStatusText = document.getElementById('tarta-promo-status-text');
+            const tartaTierBadge = document.getElementById('tarta-promo-tier-badge');
+
+            if (order.tartaPoolUnits > 0) {
+                tartaBanner.classList.remove('hidden');
+                tartaTierBadge.textContent = `${formatARS(order.tartaUnitPrice)} c/u`;
+                if (order.tartaPoolUnits < 3) {
+                    const neededTartas = 3 - order.tartaPoolUnits;
+                    tartaStatusText.textContent = `🥧 ¡Sumá ${neededTartas} ${neededTartas === 1 ? 'tarta' : 'tartas'} más para pagar $7.500 c/u!`;
+                } else {
+                    tartaStatusText.textContent = `✅ Promo 3+ tartas activa ($7.500 c/u)`;
+                }
+            } else {
+                tartaBanner.classList.add('hidden');
             }
 
             // 4. Listado de ítems agregados en el carrito
@@ -1129,9 +1195,16 @@
                 lines.push(`• ${item.qty}x ${item.name} — ${formatARS(item.effectiveLine)} (${formatARS(item.effectiveUnitPrice)} c/u)`);
             });
 
-            if (order.promoPoolUnits >= 3) {
+            if (order.promoPoolUnits >= 3 || order.tartaPoolUnits >= 3) {
                 lines.push('');
-                lines.push(`*Promo aplicada:* ${order.promoLabel} (${order.promoPoolUnits} u. combinadas)`);
+            }
+
+            if (order.promoPoolUnits >= 3) {
+                lines.push(`*Promo aplicada (Viandas/César):* ${order.promoLabel} (${order.promoPoolUnits} u. combinadas)`);
+            }
+
+            if (order.tartaPoolUnits >= 3) {
+                lines.push(`*Promo aplicada (Tartas):* ${order.tartaPromoLabel} (${order.tartaPoolUnits} u. combinadas)`);
             }
 
             if (order.totalSavings > 0) {
