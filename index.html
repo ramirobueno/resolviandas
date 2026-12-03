@@ -115,8 +115,8 @@
     ====================================================================== -->
     <main class="max-w-5xl mx-auto w-full px-4 pt-5 flex-grow">
 
-        <!-- Banner de Promociones Vigentes -->
-        <section aria-label="Promociones vigentes" class="mb-6 rounded-2xl bg-gradient-to-br from-forest-900 via-forest-900 to-forest-800 text-white p-4 sm:p-5 shadow-md border border-forest-800">
+        <!-- Banner de Promociones Vigentes y Modalidad de Pedidos -->
+        <section aria-label="Promociones vigentes y modalidad de pedidos" class="mb-6 rounded-2xl bg-gradient-to-br from-forest-900 via-forest-900 to-forest-800 text-white p-4 sm:p-5 shadow-md border border-forest-800">
             <div class="flex flex-col gap-3">
                 <div class="flex items-center justify-between flex-wrap gap-2">
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider bg-forest-100 text-forest-900 px-3 py-1 rounded-full">
@@ -149,6 +149,14 @@
                         </p>
                     </div>
                 </div>
+
+                <!-- Aviso de modalidad vigente hasta enero -->
+                <div class="bg-forest-950/60 rounded-xl px-3.5 py-2.5 border border-forest-700/50 flex items-center gap-2 text-xs sm:text-sm">
+                    <span class="shrink-0" aria-hidden="true">📅</span>
+                    <p class="font-semibold text-forest-100">
+                        <strong class="font-extrabold text-white">Modalidad hasta enero:</strong> Todos los pedidos se realizan con <strong class="font-extrabold text-white">2 días de anticipación</strong>.
+                    </p>
+                </div>
             </div>
         </section>
 
@@ -170,7 +178,7 @@
     ====================================================================== -->
     <footer class="max-w-5xl mx-auto w-full px-4 mt-12 pt-6 border-t border-stone-200/80 text-center text-xs text-stone-500">
         <p class="font-extrabold text-forest-900 text-sm">Resolviandas</p>
-        <p class="mt-1">Comida casera, rica y saludable · Buenos Aires · Pedidos por WhatsApp</p>
+        <p class="mt-1">Comida casera, rica y saludable · Buenos Aires · Pedidos por WhatsApp con 2 días de anticipación (hasta enero)</p>
     </footer>
 
     <!-- =====================================================================
@@ -218,7 +226,7 @@
             <div class="bg-forest-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
                 <div>
                     <h2 id="cart-modal-title" class="text-lg font-extrabold leading-tight">Tu Pedido</h2>
-                    <p class="text-xs text-forest-100/85">Revisá tus productos y confirmá por WhatsApp</p>
+                    <p class="text-xs text-forest-100/85">Pedidos con 2 días de anticipación (modalidad hasta enero)</p>
                 </div>
                 <button
                     type="button"
@@ -310,10 +318,14 @@
                             id="customer-notes"
                             name="customerNotes"
                             rows="2"
-                            placeholder="Ej: Sin sal, día de entrega preferido, etc."
+                            placeholder="Ej: Sin sal, fecha de entrega (mínimo 2 días de anticipación), etc."
                             class="w-full rounded-xl border border-stone-300 bg-cream/60 px-3.5 py-2 text-sm text-stone-900 placeholder-stone-400 focus:bg-white focus:border-forest-800 focus:outline-none focus:ring-2 focus:ring-forest-800/20 transition resize-none"
                         ></textarea>
                     </div>
+
+                    <p class="text-[11px] font-semibold text-forest-900 bg-forest-50 border border-forest-100 rounded-xl px-3 py-2">
+                        📅 <strong class="font-extrabold">Modalidad hasta enero:</strong> recordá que los pedidos se toman con 2 días de anticipación.
+                    </p>
 
                     <button
                         type="submit"
